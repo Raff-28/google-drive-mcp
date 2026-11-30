@@ -98,7 +98,7 @@ const startBeforeEnd = {
   message: "startIndex must be less than endIndex"
 };
 
-/** Shared by hideSheetDimension, showSheetDimension, addDimensionGroup and deleteDimensionGroup. */
+/** Shared by row/column dimension tools that take a half-open range. */
 const DimensionRangeSchema = z.object(dimensionRangeFields)
   .refine(startBeforeEnd.check, { message: startBeforeEnd.message });
 
@@ -820,6 +820,21 @@ export const toolDefinitions: ToolDefinition[] = [
         spreadsheetId: { type: "string", description: "Spreadsheet ID" },
         sheetId: { type: "number", description: "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0." },
         dimension: { type: "string", description: "Group rows or columns", enum: ["ROWS", "COLUMNS"] },
+        startIndex: { type: "number", description: "0-based start index (inclusive)" },
+        endIndex: { type: "number", description: "0-based end index (exclusive); must be greater than startIndex" }
+      },
+      required: ["spreadsheetId", "sheetId", "dimension", "startIndex", "endIndex"]
+    }
+  },
+  {
+    name: "deleteSheetDimension",
+    description: "Permanently delete rows or columns from a sheet. Indices are 0-based and the interval is half-open [startIndex, endIndex): startIndex is included and endIndex is excluded.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        spreadsheetId: { type: "string", description: "Spreadsheet ID" },
+        sheetId: { type: "number", description: "Sheet ID" },
+        dimension: { type: "string", enum: ["ROWS", "COLUMNS"] },
         startIndex: { type: "number", description: "0-based start index (inclusive)" },
         endIndex: { type: "number", description: "0-based end index (exclusive); must be greater than startIndex" }
       },
@@ -2301,6 +2316,21 @@ export async function handleTool(
 
       const label = a.dimension === 'ROWS' ? 'rows' : 'columns';
       return { content: [{ type: 'text', text: `Removed the group on ${label} [${a.startIndex}, ${a.endIndex}) on sheet ${a.sheetId}.` }], isError: false };
+    }
+
+    case "deleteSheetDimension": {
+      const validation = DimensionRangeSchema.safeParse(args);
+      if (!validation.success) return errorResponse(validation.error.errors[0].message);
+      const a = validation.data;
+
+      await batchUpdateOne(ctx, a.spreadsheetId, {
+        deleteDimension: {
+          range: dimensionRange(a.sheetId, a.dimension, a.startIndex, a.endIndex),
+        },
+      });
+
+      const label = a.dimension === 'ROWS' ? 'rows' : 'columns';
+      return { content: [{ type: 'text', text: `Deleted ${label} [${a.startIndex}, ${a.endIndex}) on sheet ${a.sheetId}.` }], isError: false };
     }
 
     case "updateDimensionGroup": {

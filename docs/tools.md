@@ -550,6 +550,11 @@ different identifiers; neither is accepted as a lock.
   - `startIndex`, `endIndex`: 0-based half-open range
   - The API decrements the depth of every dimension in the range rather than matching a whole group, so a partially overlapping range shrinks a group instead of removing it. Pass the full range reported by `listDimensionGroups` to remove one
 
+- **deleteSheetDimension** - Permanently delete rows or columns from a sheet
+  - `spreadsheetId`, `sheetId`: Spreadsheet and sheet IDs
+  - `dimension`: `ROWS` or `COLUMNS`
+  - `startIndex`, `endIndex`: 0-based half-open range; `startIndex` is included and `endIndex` is excluded, and `startIndex` must be less than `endIndex`
+
 - **updateDimensionGroup** - Collapse or expand an existing group
   - `spreadsheetId`, `sheetId`: Spreadsheet and sheet IDs
   - `dimension`: `COLUMNS` or `ROWS`

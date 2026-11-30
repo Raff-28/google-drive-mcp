@@ -761,6 +761,31 @@ describe('Sheets tools', () => {
     });
   });
 
+  // --- deleteSheetDimension ---
+  describe('deleteSheetDimension', () => {
+    it('sends a deleteDimension request for the selected rows', async () => {
+      const res = await callTool(ctx.client, 'deleteSheetDimension', {
+        spreadsheetId: 'sheet-1', sheetId: 2, dimension: 'ROWS', startIndex: 3, endIndex: 7,
+      });
+      assert.equal(res.isError, false);
+      const call = ctx.mocks.sheets.tracker.getCalls('spreadsheets.batchUpdate')[0];
+      assert.deepEqual(call.args[0].requestBody.requests[0], {
+        deleteDimension: {
+          range: { sheetId: 2, dimension: 'ROWS', startIndex: 3, endIndex: 7 },
+        },
+      });
+      assert.equal('deleteDimensionGroup' in call.args[0].requestBody.requests[0], false);
+    });
+
+    it('rejects an empty range without sending a request', async () => {
+      const res = await callTool(ctx.client, 'deleteSheetDimension', {
+        spreadsheetId: 'sheet-1', sheetId: 0, dimension: 'COLUMNS', startIndex: 5, endIndex: 5,
+      });
+      assert.equal(res.isError, true);
+      assert.equal(ctx.mocks.sheets.tracker.getCalls('spreadsheets.batchUpdate').length, 0);
+    });
+  });
+
   // --- deleteDimensionGroup ---
   describe('deleteDimensionGroup', () => {
     it('sends a deleteDimensionGroup request for the range', async () => {
