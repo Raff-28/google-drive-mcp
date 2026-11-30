@@ -157,6 +157,7 @@ export const TOOL_META: Record<string, ToolMeta> = {
   showSheetDimension: write(SHEETS_WRITE_SCOPES),
   addDimensionGroup: write(SHEETS_WRITE_SCOPES),
   deleteDimensionGroup: write(SHEETS_WRITE_SCOPES),
+  deleteSheetDimension: write(SHEETS_WRITE_SCOPES),
   updateDimensionGroup: write(SHEETS_WRITE_SCOPES),
   listDimensionGroups: read(SHEETS_READ_SCOPES),
 
